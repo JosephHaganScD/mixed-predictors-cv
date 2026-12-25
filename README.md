@@ -4,7 +4,7 @@ Code for: Hagan JL. *Cross-Validated Generalized Leverage and the Optimism of Na
 
 The code reproduces the Monte Carlo simulation (567 conditions; penalized logistic regression and gradient boosted trees; naive versus subject-level 10-fold cross-validation), the supplementary analyses, the validation of the covariance-penalty identity for cross-validated generalized leverage, the pooled-AUROC diagnostic, and the empirical illustration in a retinopathy of prematurity cohort.
 
-Version 1.0.0 is the version used for the submitted manuscript.
+Release v2.0.0 is the version used for the submitted manuscript. (Release v1.0.0, September 2026, accompanied an earlier version of the manuscript.)
 
 ## Setup
 
