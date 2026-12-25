@@ -1,149 +1,70 @@
 # mixed-predictors-cv
 
-**Simulation code and empirical analysis for:**
+Code for: Hagan JL. *Cross-Validated Generalized Leverage and the Optimism of Naive Cross-Validation for Clinical Prediction Models with Fixed and Repeated-Measures Predictors.* Manuscript submitted to *Statistics in Medicine*.
 
-> Hagan JL. Simulation code and empirical analysis for: Learner-dependent mechanisms of naive-partitioning optimism: cross-fold subject overlap in clinical prediction models with fixed and repeated-measures predictors. [Under review]
+The code reproduces the Monte Carlo simulation (567 conditions; penalized logistic regression and gradient boosted trees; naive versus subject-level 10-fold cross-validation), the supplementary analyses, the validation of the covariance-penalty identity for cross-validated generalized leverage, the pooled-AUROC diagnostic, and the empirical illustration in a retinopathy of prematurity cohort.
 
-**Author:** Joseph L. Hagan, ScD, MSPH  
-**Affiliation:** Department of Pediatrics, Section of Neonatology, Baylor College of Medicine, Houston, Texas  
-**Contact:** jlhagan@bcm.edu
+Version 1.0.0 is the version used for the submitted manuscript.
 
----
+## Setup
 
-## Overview
+1. Install R (4.6.1 was used) and the packages listed in `check_packages.R` (main packages: glmnet 5.0, xgboost 3.2.1.1, pROC 1.19.0.1, future, furrr, flextable, officer, ggplot2).
+2. Copy `config_local_TEMPLATE.R` to `config_local.R` in the repository root and set `REPO_DIR` (this folder), and optionally `RESULTS_ROOT` (where results are written; default `results/`) and `ROP_DATA_FILE`. `config_local.R` is ignored by git.
+3. Open the folder as an RStudio project and run scripts with `source("scripts/<name>.R")`. Scripts in `scripts/` are never edited to run them; each writes to `RESULTS_ROOT/<script name>/` together with `run_info.txt` and `sessionInfo.txt`.
 
-This repository contains the code and summary-level simulation outputs used to produce the tables, figures, and supplementary material reported in the manuscript above. The iteration-level simulation results and the patient-level clinical data are not stored here (see "Reproducing the simulation results" and "Empirical data availability" below). The study examines how naive cross-validation (CV) inflates apparent discrimination in clinical prediction models when predictors include both fixed (time-invariant) covariates and repeated longitudinal measurements, and demonstrates that subject-level CV eliminates this inflation.
+Long simulations run a short shakedown by default. A full run is requested by adding `RUN_MODE <- "full"` to `config_local.R` (remove it afterwards).
 
----
+## Repository layout
 
-## Repository structure
+**Shared simulation code (root).** `dgm.R` (data-generating model), `learners.R` (penalized logistic regression and gradient boosted trees, hyperparameter rules), `cv_strategies.R` (naive and subject-level fold assignment), `metrics.R` (AUROC, Brier score, uniqueness statistics), `simulate.R` (one iteration), `io_retry.R` (robust file writing).
 
-```
-mixed-predictors-cv/
-│
-├── README.md                          -- this file
-├── .gitignore
-│
-├── SIMULATION CORE
-│   ├── run_simulation.R               -- main factorial driver (call this to reproduce sim_results_v8.csv)
-│   ├── dgm.R                          -- data-generating mechanism
-│   ├── simulate.R                     -- single-iteration simulation
-│   ├── cv_strategies.R                -- naive, subject-level, and LOCO CV implementations
-│   ├── learners.R                     -- penalized logistic regression and XGBoost specifications
-│   ├── metrics.R                      -- AUROC and Brier score computation (ROC orientation fixed)
-│   └── io_retry.R                     -- fault-tolerant CSV write utility
-│
-├── SUPPLEMENTARY ANALYSES
-│   ├── run_supplemental.R             -- driver for all four supplementary analyses
-│   ├── 7-19-26_fingerprint_stability.R       -- fingerprint stability across ICC grid (S5)
-│   ├── 7-19-26_mixed_fingerprint_stability.R -- mixed fingerprint stability by composition (S8)
-│   ├── 7-19-26_categorical_fixed_arm_3.R     -- composition factorial (Table 3, S6)
-│   ├── 7-19-26_penalty_sensitivity_4.R       -- penalty sensitivity analysis (S7)
-│   └── r2_robustness_check.R          -- signal-strength (R²) robustness check for Arms B and C (uses sim_summary_v8.csv; run from the repository root)
-│
-├── EMPIRICAL ANALYSIS
-│   └── rop_mixed_predictor_analysis.R -- retinopathy of prematurity cohort analysis (Table 4, Figure 4)
-│
-├── FIGURES AND TABLES
-│   ├── 9-10-26_simmm_results_graphs_revised.R  -- Figures 2 and 3
-│   ├── figure4_rop_empirical.R                 -- Figure 4
-│   ├── Hagan_Figure*.tiff                      -- manuscript figure image files
-│   ├── supplementary_tables_S1_S10.R           -- all ten supplementary tables
-│   └── s11_between_iteration_intervals.R       -- supplementary Table S11 (requires sim_results_v8.csv)
-│
-└── SIMULATION OUTPUTS (summary level)
-    ├── sim_summary_v8.csv                  -- condition-level summary (1,134 rows)
-    ├── fingerprint_stability_summary.csv   -- 108 conditions, longitudinal-only
-    ├── mixed_fingerprint_stability.csv     -- 216 conditions, joint fingerprints
-    ├── categorical_results.csv             -- 90 cells, composition factorial
-    ├── penalty_results.csv                 -- 12 conditions x 6 penalty levels
-    ├── rop_decomposition_xgb_2026-07-02.txt  -- empirical analysis output, full predictor set
-    ├── rop_tier2_sensitivity_2026-07-02.txt  -- empirical analysis output, reduced predictor set
-    ├── 7-2-26 ROP Tier 1 console.txt        -- empirical analysis console log, Tier 1
-    └── 7-2-26 ROP Tier 2 console.txt        -- empirical analysis console log, Tier 2
+**Main factorial and supplementary analyses (July to October 2026, root).** These scripts were run in July to October 2026 and are included as run. `run_simulation.R` and `run_supplemental.R` set their working directory and output location with `setwd()` and path variables near the top of each file, and the `7-19-26_*` scripts set an output folder near the top; edit those lines to run them on another machine.
 
-    (sim_results_v8.csv, the iteration-level output, is NOT included; see below)
-```
+| Script | Manuscript output |
+|---|---|
+| `run_simulation.R` | Main factorial (Arms A to C); condition-level summary `sim_summary_v8.csv` |
+| `run_supplemental.R` | Combined supplemental analysis (described in the script header) |
+| `7-19-26_categorical_fixed_arm_3.R` | Fixed-predictor composition factorial (`categorical_results.csv`) |
+| `7-19-26_penalty_sensitivity_4.R` | Penalty sensitivity analysis (`penalty_results.csv`; Supplementary Table S7) |
+| `7-19-26_fingerprint_stability.R` | Fingerprint stability diagnostic (`fingerprint_stability_summary.csv`; Supplementary Table S5) |
+| `7-19-26_mixed_fingerprint_stability.R` | Mixed-fingerprint stability (`mixed_fingerprint_stability.csv`; Supplementary Table S8) |
+| `supplementary_tables_S1_S10.R` | Supplementary Tables S1 to S8 and S10 (S9 is now produced by `scripts/rop_tables_figure_v1.R`) |
+| `9-10-26_simmm_results_graphs_revised.R` | Figures 1 to 3 |
+| `r2_robustness_check.R` | Signal-strength robustness check cited in Section 3 |
+| `s11_between_iteration_intervals.R` | Supplementary Table S11 |
 
----
+**Generalized leverage, pooled AUROC diagnostic, and empirical illustration (December 2026, `scripts/`).**
 
-## Reproducing the simulation results
+| Script | Manuscript output |
+|---|---|
+| `gi_validation_v1.R` | Validation simulation of the covariance-penalty identity (Section 2.7) |
+| `gi_results_v1_1.R` | Figure 4; Supplementary Tables S13 and S16 |
+| `gi_approx_table_v1.R` | Supplementary Table S12 (Proposition 1 against simulated mean G_i) |
+| `gi_validation_ext_v1.R` | Extension: rows per subject (T = 2, 5, 10) and null signal |
+| `gi_ext_table_v1.R` | Supplementary Table S18 |
+| `diag_05_pooled_auroc_sim_v1.R` | Pooled-AUROC diagnostic simulation (Sections 2.3 and 3.7) |
+| `diag05_table_v1.R` | Supplementary Table S17 |
+| `rop_common_v1.R` | Shared learner, hyperparameter, and AUROC definitions for the ROP analyses |
+| `run_rop_reruns_v1.R` | Runs the three ROP analyses below in order |
+| `rop_tier1_analysis_v2.R` | Empirical illustration, primary configuration |
+| `rop_tier2_sensitivity_v2.R` | Empirical illustration, secondary outcome and reduced predictor set |
+| `rop_tables_figure_v1.R` | Table 3, Supplementary Table S9, Supplementary Figure S1 |
+| `diag_05b_pooled_auroc_rop_v1.R` | Leave-pair-out and within-fold AUROC in the ROP cohort |
+| `gi_rop_v1_1.R`, `gi_rop_summary_v1.R` | Generalized leverage in the ROP cohort (Supplementary Text S1) |
+| `make_release_v1.R` | Assembles this release from the working folder |
 
-The iteration-level simulation output (`sim_results_v8.csv`, 567,000 rows, about 200 MB) is not included in this repository because it exceeds GitHub's file size limit. It is deposited as a separate Zenodo dataset (DOI: [FILL: Zenodo DOI after minting]). To run the scripts that need it, download the file and place it in the repository root, or set `SIM_DIR` in `supplementary_tables_S1_S10.R`. The file can also be regenerated by running `run_simulation.R` from the repository folder with `Rscript run_simulation.R` (not by pasting into an interactive console, so that a failed write halts the run); the driver writes its output to a `results_v8/` subfolder, and `sim_results_v8.csv` should then be moved to the repository root for the scripts below. All summary-level outputs derived from it are included above and are sufficient to reproduce every table and figure in the main manuscript. Supplementary Tables S4, S10, and S11 additionally require the iteration-level file.
+## Data
 
-**Estimated run time:** approximately 18 to 24 hours on a single machine using parallel execution across available cores. Results are checkpointed; interrupted runs resume from the last completed condition.
+The retinopathy of prematurity dataset (Srivatsa et al., 2022) cannot be shared because of institutional review board restrictions protecting patient privacy. The ROP scripts are provided so that the analysis can be inspected and applied to other data. All simulation results can be regenerated from the code; condition-level results and run logs are archived separately at Zenodo (DOI given in the manuscript).
 
-**Required R packages:**
+## Related software
 
-```r
-# Core simulation (parallel and splines are part of base R)
-install.packages(c("glmnet", "xgboost", "pROC", "future", "furrr"))
-
-# Supplementary analyses and figures
-install.packages(c("ggplot2", "dplyr", "tidyr", "tibble", "patchwork", "scales"))
-
-# Supplementary tables
-install.packages(c("officer", "flextable", "data.table"))
-
-# cawCV package (subject-level and LOCO CV implementations)
-# install from Zenodo: https://doi.org/10.5281/zenodo.20789601
-```
-
-**R version used:** R 4.6.1 (platform: x86_64-w64-mingw32/x64, Windows). Supplementary table scripts were run with data.table 1.18.4, flextable 0.9.12, and officer 0.7.5.
-
-**Reproducing the figures:**  
-Figures 2 and 3 are generated from `sim_summary_v8.csv` and `categorical_results.csv` respectively, using `9-10-26_simmm_results_graphs_revised.R`. Figure 4 is generated from the hard-coded empirical values in `figure4_rop_empirical.R`, which are verified against the console output files above.
-
-**Reproducing the supplementary tables:**  
-Set the working directory to the repository folder, then run:
-
-```r
-source("supplementary_tables_S1_S10.R")      # Tables S1 to S10
-source("s11_between_iteration_intervals.R")  # Table S11; requires sim_results_v8.csv
-```
-
-Tables S4 and S10 require `sim_results_v8.csv`; if that file is absent, the script skips those two tables with a warning and produces all others from the summary-level CSV files included in this repository. Table S9 (Panels A to C) is built from values hard-coded from the empirical console outputs named in the script.
-
----
-
-## Empirical data availability
-
-The retinopathy of prematurity cohort analyzed in Section 2.6 and Section 3.5 of the manuscript consists of de-identified patient-level data from a previously published retrospective study (Srivatsa et al., *Journal of Pediatrics*, 2022; DOI: 10.1016/j.jpeds.2022.03.057). The data were used with written permission from the original principal investigator and data custodian. Because the dataset consists of de-identified patient-level clinical data, it cannot be shared publicly without authorization from the original investigator and any applicable institutional review. Requests for access should be directed to the original data custodian, Dr. Bharath Srivatsa.
-
-The empirical analysis script (`rop_mixed_predictor_analysis.R`) and its console output files are included to document the analysis exactly as performed. Output values are additionally hard-coded in `figure4_rop_empirical.R` and `supplementary_tables_S1_S10.R` for reproducibility of the figures and tables without requiring the raw data.
-
-**Note on sample size in the empirical outputs.** The full-predictor analyses used 100 subjects after complete-case restriction (see "Subjects: 100" in the output), although some header labels in the console files read "n=101". The reduced-predictor (Tier 2) analyses used 101 subjects because they do not require the five-minute Apgar score.
-
----
-
-## Related resources
-
-- **cawCV R package** (subject-level and LOCO CV for repeated-measures predictors):  
-  GitHub: https://github.com/JosephHaganScD/cawCV  
-  Zenodo: https://doi.org/10.5281/zenodo.20789601
-
-- **Companion paper** (naive CV optimism with purely longitudinal predictors):  
-  Hagan JL. Quantifying the optimism of naive cross-validation for binary outcome prediction with repeated-measures predictors. *Diagnostic and Prognostic Research*. [Under review]  
-  Preprint: https://doi.org/10.64898/2026.05.27.26354222
-
----
-
-## Citation
-
-If you use this code, please cite:
-
-> Hagan JL. Learner-dependent mechanisms of naive-partitioning optimism: cross-fold subject overlap in clinical prediction modelss with fixed and repeated-measures predictors.
-
-And for the archived code:
-
-> Hagan JL. mixed-predictors-cv: simulation code and empirical analysis [Software]. Zenodo. 2026. https://doi.org/[FILL: Zenodo DOI after minting]
-
-And for the iteration-level simulation results:
-
-> Hagan JL. mixed-predictors-cv: iteration-level simulation results (sim_results_v8.csv) [Dataset]. Zenodo. 2026. https://doi.org/[FILL: Zenodo DOI after minting]
-
----
+The cawCV R package (DOI: 10.5281/zenodo.20789601) implements subject-level cross-validation for clustered data.
 
 ## License
 
-MIT License. See LICENSE file for details.
+See `LICENSE`.
+
+## Contact
+
+Joseph L. Hagan, ScD, MSPH, Department of Pediatrics, Section of Neonatology, Baylor College of Medicine, Houston, Texas.
