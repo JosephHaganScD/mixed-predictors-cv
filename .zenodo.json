@@ -1,0 +1,10 @@
+{
+  "title": "mixed-predictors-cv: code for \"Cross-Validated Generalized Leverage and the Optimism of Naive Cross-Validation for Clinical Prediction Models with Fixed and Repeated-Measures Predictors\"",
+  "upload_type": "software",
+  "description": "R code reproducing the simulation study, supplementary analyses, generalized leverage validation, pooled-AUROC diagnostic, and retinopathy of prematurity empirical illustration for the manuscript submitted to Statistics in Medicine. See README.md.",
+  "creators": [
+    {"name": "Hagan, Joseph L.", "affiliation": "Department of Pediatrics, Section of Neonatology, Baylor College of Medicine, Houston, Texas"}
+  ],
+  "license": "MIT",
+  "keywords": ["cross-validation", "clinical prediction models", "repeated measures", "data leakage", "generalized leverage", "optimism"]
+}
