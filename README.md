@@ -4,7 +4,7 @@ Code for: Hagan JL. *Cross-Validated Generalized Leverage and the Optimism of Na
 
 The code reproduces the Monte Carlo simulation (567 conditions; penalized logistic regression and gradient boosted trees; naive versus subject-level 10-fold cross-validation), the supplementary analyses, the validation of the covariance-penalty identity for cross-validated generalized leverage, the pooled-AUROC diagnostic, and the empirical illustration in a retinopathy of prematurity cohort.
 
-Release v2.0.0 is the version used for the submitted manuscript. (Release v1.0.0, September 2026, accompanied an earlier version of the manuscript.)
+Release v2.1.0 is the version used for the submitted manuscript. (Release v2.0.0 lacked the Figure 5 script; release v1.0.0, September 2026, accompanied an earlier version of the manuscript.)
 
 ## Setup
 
@@ -42,6 +42,7 @@ Long simulations run a short shakedown by default. A full run is requested by ad
 | `gi_approx_table_v1.R` | Supplementary Table S12 (Proposition 1 against simulated mean G_i) |
 | `gi_validation_ext_v1.R` | Extension: rows per subject (T = 2, 5, 10) and null signal |
 | `gi_ext_table_v1.R` | Supplementary Table S18 |
+| `fig_prop1_v1.R` | Figure 5 (accuracy of Proposition 1) |
 | `diag_05_pooled_auroc_sim_v1.R` | Pooled-AUROC diagnostic simulation (Sections 2.3 and 3.7) |
 | `diag05_table_v1.R` | Supplementary Table S17 |
 | `rop_common_v1.R` | Shared learner, hyperparameter, and AUROC definitions for the ROP analyses |
@@ -52,6 +53,7 @@ Long simulations run a short shakedown by default. A full run is requested by ad
 | `diag_05b_pooled_auroc_rop_v1.R` | Leave-pair-out and within-fold AUROC in the ROP cohort |
 | `gi_rop_v1_1.R`, `gi_rop_summary_v1.R` | Generalized leverage in the ROP cohort (Supplementary Text S1) |
 | `make_release_v1.R` | Assembles this release from the working folder |
+| `make_results_archive_v1.R` | Assembles the Zenodo results deposit (DOI 10.5281/zenodo.25649798) |
 
 ## Data
 
